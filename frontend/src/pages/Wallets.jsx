@@ -131,7 +131,7 @@ export default function Wallets({ refreshKey, onDataChanged, showToast }) {
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4">
           {wallets.map((w) => {
             const meta = WALLET_TYPES[w.type] || WALLET_TYPES.tunai;
             const Icon = meta.icon;

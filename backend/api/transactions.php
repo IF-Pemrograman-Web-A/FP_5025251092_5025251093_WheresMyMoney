@@ -49,16 +49,16 @@ function handleReceiptUpload() {
     if ($file['error'] !== UPLOAD_ERR_OK) {
         sendJson(400, ['status' => 'error', 'message' => 'Upload foto struk gagal']);
     }
-    if ($file['size'] > 2 * 1024 * 1024) {
+    if ($file['size'] > 1024 * 1024) {
         sendJson(400, ['status' => 'error', 'message' => 'Ukuran foto struk maksimal 2MB']);
     }
 
     $finfo = finfo_open(FILEINFO_MIME_TYPE);
     $mime = finfo_file($finfo, $file['tmp_name']);
 
-    $allowed = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
+    $allowed = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'image/svg+xml' => 'svg'];
     if (!isset($allowed[$mime])) {
-        sendJson(400, ['status' => 'error', 'message' => 'Format foto struk harus JPG, PNG, atau WEBP']);
+        sendJson(400, ['status' => 'error', 'message' => 'Format foto struk harus JPG, PNG, SVG, atau WEBP xml']);
     }
 
     $uploadDir = __DIR__ . '/../uploads';
@@ -110,7 +110,7 @@ if ($method === 'GET') {
         $params[] = $_GET['end_date'];
     }
 
-    $sql .= ' ORDER BY t.transaction_date DESC, t.id DESC';
+    $sql .= ' ORDER BY c.name ASC, t.id DESC';
 
     $stmt = mysqli_prepare($conn, $sql);
     mysqli_stmt_bind_param($stmt, $types, ...$params);
@@ -191,6 +191,18 @@ if ($method === 'POST') {
 
     mysqli_begin_transaction($conn);
     try {
+        if ($type === 'expense') {
+            $chk = mysqli_prepare($conn, 'SELECT balance FROM wallets WHERE id = ? AND user_id = ?');
+            mysqli_stmt_bind_param($chk, 'ii', $walletId, $userId);
+            mysqli_stmt_execute($chk);
+            $walletRow = mysqli_fetch_assoc(mysqli_stmt_get_result($chk));
+            mysqli_stmt_close($chk);
+
+            if ((float) $walletRow['balance'] < (float) $amount) {
+                throw new Exception('Saldo tidak mencukupi');
+            }
+        }
+
         $ins = mysqli_prepare($conn, 'INSERT INTO transactions (user_id, wallet_id, category_id, type, amount, description, transaction_date, receipt_path, client_sync_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)');
         mysqli_stmt_bind_param($ins, 'iiisdssss', $userId, $walletId, $categoryId, $type, $amount, $description, $transactionDate, $receiptPath, $clientSyncId);
         if (!mysqli_stmt_execute($ins)) {

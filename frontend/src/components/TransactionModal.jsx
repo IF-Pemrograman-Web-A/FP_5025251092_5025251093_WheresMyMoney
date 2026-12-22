@@ -68,11 +68,11 @@ export default function TransactionModal({ isOpen, onClose, onSuccess, initialDa
     const file = e.target.files?.[0];
     if (!file) return;
 
-    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
-      setError('Format foto struk harus JPG, PNG, atau WEBP');
+    if (!['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml'].includes(file.type)) {
+      setError('Format foto struk harus JPG, PNG, atau WEBP xml');
       return;
     }
-    if (file.size > 2 * 1024 * 1024) {
+    if (file.size > 1024 * 1024) {
       setError('Ukuran foto struk maksimal 2MB');
       return;
     }
@@ -286,7 +286,7 @@ export default function TransactionModal({ isOpen, onClose, onSuccess, initialDa
                 <input
                   id="tx-receipt"
                   type="file"
-                  accept="image/jpeg,image/png,image/webp"
+                  accept="image/jpeg,image/png,image/webp,image/svg+xml"
                   onChange={handleFileChange}
                   className="hidden"
                 />

@@ -16,6 +16,7 @@ foreach ($uploadPrefixes as $prefix) {
             'png'  => 'image/png',
             'webp' => 'image/webp',
             'gif'  => 'image/gif',
+            'svg'  => 'image/svg+xml',
         ];
         $ext = $uploadFile !== false ? strtolower(pathinfo($uploadFile, PATHINFO_EXTENSION)) : '';
 
