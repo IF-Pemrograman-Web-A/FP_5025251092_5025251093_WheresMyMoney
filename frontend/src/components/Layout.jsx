@@ -9,7 +9,9 @@ export default function Layout({ user, onLogout, onOpenTxModal, onSynced, showTo
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   const [pendingCount, setPendingCount] = useState(0);
   const [profileOpen, setProfileOpen] = useState(false);
-  const [installPrompt, setInstallPrompt] = useState(null);
+  const [installPrompt, setInstallPrompt] = useState(
+    () => window.deferredInstallPrompt || null
+  );
 
   const checkQueueAndSync = useCallback(async () => {
     const list = await getPendingTransactions();
@@ -35,27 +37,36 @@ export default function Layout({ user, onLogout, onOpenTxModal, onSynced, showTo
       checkQueueAndSync();
     };
     const goOffline = () => setIsOnline(false);
-    const handleBeforeInstall = (e) => {
-      e.preventDefault();
-      setInstallPrompt(e);
-    };
 
     window.addEventListener('online', goOnline);
     window.addEventListener('offline', goOffline);
-    window.addEventListener('beforeinstallprompt', handleBeforeInstall);
 
     return () => {
       window.removeEventListener('online', goOnline);
       window.removeEventListener('offline', goOffline);
-      window.removeEventListener('beforeinstallprompt', handleBeforeInstall);
     };
   }, [checkQueueAndSync]);
 
+  useEffect(() => {
+    const syncInstallPrompt = () => {
+      setInstallPrompt(window.deferredInstallPrompt || null);
+    };
+
+    syncInstallPrompt();
+    window.addEventListener('pwa-install-change', syncInstallPrompt);
+
+    return () => {
+      window.removeEventListener('pwa-install-change', syncInstallPrompt);
+    };
+  }, []);
+
   const handleInstallClick = async () => {
     if (!installPrompt) return;
-    installPrompt.prompt();
-    const { outcome } = await installPrompt.userChoice;
-    if (outcome === 'accepted') {
+    try {
+      installPrompt.prompt();
+      await installPrompt.userChoice;
+    } finally {
+      window.deferredInstallPrompt = null;
       setInstallPrompt(null);
     }
   };

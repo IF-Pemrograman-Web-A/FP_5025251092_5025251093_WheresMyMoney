@@ -30,7 +30,7 @@ function requireAuth($conn) {
     mysqli_stmt_close($stmt);
 
     if (!$user) {
-        sendJson(401, ['status' => 'error', 'message' => 'Token tidak valid atau sesi telah berakhir']);
+        sendJson(401, ['status' => 'error', 'message' => 'Sesi Anda telah berakhir atau akun sedang login di perangkat lain. Silakan masuk kembali.']);
     }
 
     $user['id'] = (int) $user['id'];
