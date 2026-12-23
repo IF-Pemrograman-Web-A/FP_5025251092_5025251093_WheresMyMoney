@@ -2,7 +2,7 @@
 
 Aplikasi web pencatat keuangan pribadi (*Personal Finance Tracker*) berbasis **React (Vite) + Tailwind CSS**, **PHP REST API**, dan **MySQL**, dilengkapi dukungan **Progressive Web App (PWA)** agar tetap bisa digunakan saat *offline*.
 
-Proyek ini dibuat untuk memenuhi Final Project mata kuliah **Pemrograman Web** (**Kelompok 20**).
+> [`video demo penggunaan`](https://drive.google.com/file/d/1vU8cYVmIdU0wnee4voSV1O1oa5Z1t4Jv/view?usp=sharing))
 
 ## Anggota Kelompok
 
